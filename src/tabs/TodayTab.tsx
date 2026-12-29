@@ -218,7 +218,7 @@ function ModeChipGrid() {
           >
             <span>{m.emoji}</span>
             <span className="whitespace-nowrap">{m.label}</span>
-            {locked && <Lock size={11} className="text-sun-400" />}
+           {false && <Lock className="text-sun-400" size="{12}"/>}.
           </button>
         );
       })}
@@ -300,12 +300,8 @@ function AutoSwitchRow() {
         </div>
         <Toggle
           on={state.autoSwitch}
-          disabled={locked}
+          disabled={false}
           onChange={(v) => {
-            if (locked) {
-              setUpgradeOpen(true);
-              return;
-            }
             set((s) => ({ ...s, autoSwitch: v, lastAutoSwitchSlot: '' }));
           }}
           label="Auto-switch by time of day"
