@@ -8,6 +8,7 @@ const LINKS: Partial<Record<ModeId, [string, string][]>> = {
   markets: [['Live stocks: Webull', 'https://www.webull.com'], ['Live stocks: Moomoo', 'https://www.moomoo.com'], ['Charts: TradingView', 'https://www.tradingview.com']],
   events: [['Ticketmaster', 'https://www.ticketmaster.com']],
   sports: [['ESPN scores', 'https://www.espn.com']],
+  news: [['Wide Awake Wire news', 'https://wideawakewire.github.io/wideawakewire/']],
 };
 
 export default function PartnerLinks() {
