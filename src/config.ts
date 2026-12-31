@@ -54,7 +54,7 @@ export const TIERS: TierDef[] = [
       '60-second full recap replay',
       '3 photos + 1 video in replay',
       '30-day replay archive',
-      'All 12 feed modes unlocked',
+      'All 8 feed modes unlocked',
     ],
     checkoutUrl: CONFIG.STRIPE_PLUS_URL,
     highlight: true,

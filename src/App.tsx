@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { HIDDEN } from '@/lib/hiddenModes';
 import { AppProvider, useApp } from '@/state/AppContext';
 import BottomNav from '@/components/BottomNav';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -8,7 +10,16 @@ import MapMediaTab from '@/tabs/MapMediaTab';
 import ReplayTab from '@/tabs/ReplayTab';
 
 function Shell() {
-  const { tab } = useApp();
+  const { tab, state, set } = useApp();
+
+  // Free a saved slot that points to a hidden option.
+  useEffect(() => {
+    set((s) => ({
+      ...s,
+      pinnedModes: s.pinnedModes.filter((m) => !HIDDEN.includes(m)),
+      activeMode: HIDDEN.includes(s.activeMode) ? 'weather' : s.activeMode,
+    }));
+  }, [set, state.pinnedModes.length]);
   return (
     <div className="min-h-screen bg-ink-900 text-white font-sans">
       {/* ambient glow */}
