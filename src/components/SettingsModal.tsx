@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { X, Shield, Trash2, AlertTriangle } from 'lucide-react';
 import { useApp } from '@/state/AppContext';
-import { TIMEZONES, CURRENCIES } from '@/lib/dayreel';
-import { Toggle } from '@/components/ui';
-import type { TempUnit, DistUnit, CurrencySymbol } from '@/lib/dayreel';
+import { TIMEZONES } from '@/lib/dayreel';
+import type { TempUnit, DistUnit } from '@/lib/dayreel';
 
 function Pill<T extends string>({
   options,
@@ -29,15 +28,6 @@ function Pill<T extends string>({
           {labels?.[o] ?? o}
         </button>
       ))}
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-2.5">
-      <span className="text-sm text-white/80">{label}</span>
-      {children}
     </div>
   );
 }
@@ -131,26 +121,6 @@ export default function SettingsModal() {
               labels={{ '12h': '12-hour', '24h': '24-hour' }}
             />
           </div>
-
-          <div>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Currency symbol</p>
-            <div className="flex gap-1.5">
-              {CURRENCIES.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => updateSettings({ currency: c as CurrencySymbol })}
-                  className={`h-9 w-9 rounded-xl border text-sm font-bold transition-all active:scale-95 ${
-                    settings.currency === c
-                      ? 'border-mint-500/50 bg-mint-500/15 text-mint-300'
-                      : 'border-white/10 bg-white/[0.05] text-white/60 hover:bg-white/10'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="border-t border-white/10 pt-4">
             <button
               onClick={() => setLegalOpen(true)}
