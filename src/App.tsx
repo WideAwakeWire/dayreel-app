@@ -2,6 +2,7 @@ import { AppProvider, useApp } from '@/state/AppContext';
 import BottomNav from '@/components/BottomNav';
 import UpgradeModal from '@/components/UpgradeModal';
 import SettingsModal from '@/components/SettingsModal';
+import PartnerLinks from '@/components/PartnerLinks';
 import TodayTab from '@/tabs/TodayTab';
 import MapMediaTab from '@/tabs/MapMediaTab';
 import ReplayTab from '@/tabs/ReplayTab';
@@ -16,7 +17,7 @@ function Shell() {
         <div className="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-sky-550/10 blur-3xl" />
       </div>
 
-      <main className="relative mx-auto max-w-md pb-28">{tab === 'today' ? <TodayTab /> : tab === 'map' ? <MapMediaTab /> : <ReplayTab />}</main>
+      <main className="relative mx-auto max-w-md pb-28">{tab === 'today' ? <><TodayTab /><PartnerLinks /></> : tab === 'map' ? <MapMediaTab /> : <ReplayTab />}</main>
 
       <BottomNav />
       <UpgradeModal />
