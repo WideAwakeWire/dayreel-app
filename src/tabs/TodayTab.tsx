@@ -19,7 +19,7 @@ function useTickingNow(intervalMs = 1000) {
 
 function WeatherCard() {
   const { state } = useApp();
-  const { weather, place, loading, error, refresh, searchCity, useDeviceLocation } = useWeather();
+  const { weather, place, loading, error, refresh, searchCity, useDeviceLocation: locateDevice } = useWeather();
   const [query, setQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const settings = state.settings;
@@ -99,7 +99,7 @@ function WeatherCard() {
             </button>
           </div>
           <button
-            onClick={() => useDeviceLocation()}
+            onClick={() => locateDevice()}
             className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-2 text-xs font-semibold text-white/70 hover:bg-white/10"
           >
             Use my device location
@@ -218,7 +218,7 @@ function ModeChipGrid() {
           >
             <span>{m.emoji}</span>
             <span className="whitespace-nowrap">{m.label}</span>
-           {false && <Lock className="text-sun-400" size="{12}"/>}.
+            {locked && <Lock size={11} className="text-sun-400" />}
           </button>
         );
       })}
@@ -300,8 +300,12 @@ function AutoSwitchRow() {
         </div>
         <Toggle
           on={state.autoSwitch}
-          disabled={false}
+          disabled={locked}
           onChange={(v) => {
+            if (locked) {
+              setUpgradeOpen(true);
+              return;
+            }
             set((s) => ({ ...s, autoSwitch: v, lastAutoSwitchSlot: '' }));
           }}
           label="Auto-switch by time of day"
