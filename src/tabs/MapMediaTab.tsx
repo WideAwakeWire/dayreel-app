@@ -63,30 +63,20 @@ function DayTrailMap({ stops }: { stops: GpsStop[] }) {
 }
 
 function LogStopButton() {
-  const { addStop, state } = useApp();
-  const [status, setStatus] = useState<'idle' | 'locating' | 'ok' | 'fallback'>('idle');
+  const { addStop } = useApp();
+  const [status, setStatus] = useState<'idle' | 'locating' | 'ok'>('idle');
+  const [problem, setProblem] = useState('');
+
+  const fail = (why: string) => {
+    setProblem(why);
+    setStatus('idle');
+  };
 
   const log = () => {
+    setProblem('');
+    if (!window.isSecureContext) return fail('The web address must start with https.');
+    if (!('geolocation' in navigator)) return fail('This browser cannot share your location.');
     setStatus('locating');
-    const fallback = () => {
-      const base = state.stops[state.stops.length - 1];
-      const jitter = () => (Math.random() - 0.5) * 0.008;
-      const stop: GpsStop = {
-        id: `s${Date.now()}`,
-        name: 'New stop (approx.)',
-        lat: (base?.lat ?? 37.7749) + jitter(),
-        lng: (base?.lng ?? -122.4194) + jitter(),
-        time: new Date().toTimeString().slice(0, 5),
-        source: 'sample',
-      };
-      addStop(stop);
-      setStatus('fallback');
-      setTimeout(() => setStatus('idle'), 2500);
-    };
-    if (!('geolocation' in navigator)) {
-      fallback();
-      return;
-    }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         addStop({
@@ -100,8 +90,15 @@ function LogStopButton() {
         setStatus('ok');
         setTimeout(() => setStatus('idle'), 2500);
       },
-      fallback,
-      { timeout: 8000, maximumAge: 30000 },
+      (err) =>
+        fail(
+          err.code === 1
+            ? 'Location is blocked. Allow it for this site in your browser settings.'
+            : err.code === 3
+              ? 'Finding you took too long. Try again near a window or outside.'
+              : 'Your phone could not work out where you are. Try again.',
+        ),
+      { enableHighAccuracy: true, timeout: 30000, maximumAge: 30000 },
     );
   };
 
@@ -113,11 +110,9 @@ function LogStopButton() {
         className="w-full flex items-center justify-center gap-2 rounded-xl bg-mint-500 py-3 text-sm font-bold text-ink-950 transition-all hover:bg-mint-400 active:scale-[0.98] disabled:opacity-60"
       >
         <MapPin size={16} />
-        {status === 'locating' ? 'Locating…' : status === 'fallback' ? 'Logged approximate stop' : status === 'ok' ? 'Stop logged!' : 'Log Current Stop'}
+        {status === 'locating' ? 'Locating…' : status === 'ok' ? 'Stop logged!' : 'Log Current Stop'}
       </button>
-      {status === 'fallback' && (
-        <p className="mt-2 text-[11px] text-sun-400">Location unavailable — logged a sample stop near your trail instead.</p>
-      )}
+      {problem && <p className="mt-2 text-[11px] text-sun-400">{problem}</p>}
     </div>
   );
 }
@@ -336,10 +331,10 @@ export default function MapMediaTab() {
       <div className="flex items-center gap-2 px-1">
         <Footprints size={16} className="text-mint-300" />
         <h1 className="text-lg font-bold text-white">Day Trail</h1>
-        <Badge tone="info">{state.stops.length} stops</Badge>
+        <Badge tone="info">{state.stops.filter((x) => x.source === 'device').length} stops</Badge>
       </div>
 
-      <DayTrailMap stops={state.stops} />
+      <DayTrailMap stops={state.stops.filter((x) => x.source === 'device')} />
       <LogStopButton />
 
       <div>
