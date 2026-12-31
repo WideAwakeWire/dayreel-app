@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { X, Check, Sparkles } from 'lucide-react';
-import { TIERS, CONFIG } from '@/config';
+import { TIERS } from '@/config';
 import { useApp } from '@/state/AppContext';
 
 export default function UpgradeModal() {
-  const { upgradeOpen, setUpgradeOpen, setTier, state } = useApp();
+  const { upgradeOpen, setUpgradeOpen, state } = useApp();
 
   useEffect(() => {
     if (!upgradeOpen) return;
@@ -17,14 +17,9 @@ export default function UpgradeModal() {
 
   if (!upgradeOpen) return null;
 
-  const handleCheckout = (tierId: string, url: string) => {
-    if (url) {
-      window.open(url, '_blank', 'noopener');
-      return;
-    }
-    // Demo mode while no live checkout link is configured:
-    setTier(tierId === 'founding' ? 'founding' : tierId === 'free' ? 'free' : (tierId as 'plus' | 'pro'));
-    setUpgradeOpen(false);
+  // A plan stays locked until its payment link is added in src/config.ts.
+  const handleCheckout = (url: string) => {
+    if (url) window.open(url, '_blank', 'noopener');
   };
 
   return (
@@ -93,14 +88,15 @@ export default function UpgradeModal() {
                 </div>
                 {tier.id !== 'free' && (
                   <button
-                    onClick={() => handleCheckout(tier.id, tier.checkoutUrl)}
-                    className={`mt-3 w-full rounded-xl py-2.5 text-sm font-semibold transition-all active:scale-[0.98] ${
+                    onClick={() => handleCheckout(tier.checkoutUrl)}
+                    disabled={!hasLink}
+                    className={`mt-3 w-full rounded-xl py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${
                       tier.highlight
                         ? 'bg-mint-500 text-ink-950 hover:bg-mint-400'
                         : 'bg-white/10 text-white hover:bg-white/15 border border-white/10'
                     }`}
                   >
-                    {hasLink ? `Get ${tier.name}` : `Get ${tier.name} (demo)`}
+                    {hasLink ? `Get ${tier.name}` : 'Coming soon'}
                   </button>
                 )}
               </div>
@@ -109,9 +105,9 @@ export default function UpgradeModal() {
         </div>
 
         <p className="mt-4 text-center text-[11px] text-white/40">
-          {CONFIG.STRIPE_PLUS_URL
+          {TIERS.some((t) => t.checkoutUrl)
             ? 'Secure checkout via Stripe.'
-            : 'Demo mode: no live checkout connected yet. Add your payment links in one config file to go live.'}
+            : 'Paid plans are coming soon.'}
         </p>
       </div>
     </div>

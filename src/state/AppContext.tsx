@@ -18,6 +18,7 @@ import {
   type TierId,
   type Settings,
 } from '@/lib/dayreel';
+import { TIERS } from '@/config';
 import { putMediaItem, deleteMediaItem, clearMediaItems, getAllMediaItems } from '@/lib/mediaStore';
 
 interface AppState {
@@ -61,7 +62,20 @@ export function useApp(): AppState {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, set] = useState<DayReelState>(() => {
     const s = loadState();
-    return { ...s, settings: loadSettings() };
+    // A plan with no payment link cannot have been bought, so put it back to Free.
+    const paid = TIERS.some((t) => t.id === s.tier && t.checkoutUrl);
+    return {
+      ...s,
+      tier: paid ? s.tier : 'free',
+      foundingUnlocked: paid && s.foundingUnlocked,
+      // Also drop anything only a paid plan allows.
+      ...(paid ? {} : {
+        pinnedModes: s.pinnedModes.slice(0, 2),
+        replayLength: defaultState().replayLength,
+        narrator: defaultState().narrator,
+      }),
+      settings: loadSettings(),
+    };
   });
   const [tab, setTab] = useState<TabId>('today');
   const [upgradeOpen, setUpgradeOpen] = useState(false);
