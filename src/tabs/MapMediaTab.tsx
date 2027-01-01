@@ -169,12 +169,7 @@ function MediaVault() {
     pendingType.current = type;
     if (fileRef.current) {
       fileRef.current.accept = type === 'photo' ? 'image/*' : 'video/*';
-      if (type === 'video') {
-        // camera capture without artificial length limits; we enforce 60s after pick
-        fileRef.current.setAttribute('capture', 'environment');
-      } else {
-        fileRef.current.setAttribute('capture', 'environment');
-      }
+      // No 'capture' attribute, so the phone offers the library as well as the camera.
       fileRef.current.click();
     }
   };
